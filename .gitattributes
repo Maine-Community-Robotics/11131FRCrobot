@@ -1,0 +1,5 @@
+# Keep line endings consistent for students on Windows, Mac, Linux and Chromebook.
+* text=auto
+gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary
