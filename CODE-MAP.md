@@ -50,11 +50,20 @@ Every mechanism has a matching constants file: `DriveMechanism.java` ↔ `DriveC
 | `#commands` | `ExampleMechanism.java` | Checking whether a command is running |
 | `#loop-overrun` | `Robot.java` | Robot code running too slowly |
 | `#scheduler` / `#main` | `Robot.java` / `Main.java` | HANDS-OFF |
+| `#vision` | `Robot.java`, `mechanisms/VisionMechanism.java` | PhotonVision cameras: AprilTag data and robot position. Full guide: `VISION.md` |
+| `#camera-names` / `#camera-mount` | `constants/VisionConstants.java` | Camera names (must match the PhotonVision web page) and where each camera sits on the robot |
+| `#vision-trust` / `#vision-filter` | `constants/VisionConstants.java` | How much to trust vision, and which readings to throw away |
+| `#vision-telemetry` | `mechanisms/VisionMechanism.java` | Dashboard values under `Vision/<camera>/` and what they mean when vision misbehaves |
+| `#vision-sim` | `Robot.java`, `mechanisms/VisionSim.java`, `constants/VisionConstants.java` | Fake cameras in the simulator, driven with the gamepad |
+| `#vision-to-drive` | `Robot.java`, `VISION.md` | Feeding vision positions into the drivetrain once it exists |
+| `#field-layout` / `#vision-read` | `VisionConstants.java` / `VisionMechanism.java` | HANDS-OFF |
 
 **Rule for new files:** when you create a new file, copy the `MAP:`, `WRITE-HERE` and `DEBUG-CHECK` comments that belong to it, so search keeps working for the next student.
 
 ## Files outside `src/main/java`
 - `vendordeps/`: vendor libraries. Add REVLib with **WPILib: Manage Vendor Libraries** in VS Code. Don't hand-edit these files.
+  `photonlib.json` (vision) needs `AprilTag.json` and `CameraServer.json` next to it. Don't remove those two.
+- `VISION.md`: how vision works, how to try it in the simulator, and how to set up the real cameras.
 - `src/main/deploy/`: data files copied to the robot (for example auto paths).
 - `.wpilib/wpilib_preferences.json`: team number (11131).
 - `build.gradle`: build settings. Leave it alone unless a mentor says otherwise.

@@ -17,8 +17,11 @@ package first.robot;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.command3.button.CommandGamepad;
 import org.wpilib.framework.OpModeRobot;
+import org.wpilib.framework.RobotBase;
 import first.robot.constants.DriverConstants;
 import first.robot.mechanisms.ExampleMechanism;
+import first.robot.mechanisms.VisionMechanism;
+import first.robot.mechanisms.VisionSim;
 
 public class Robot extends OpModeRobot {
   // WRITE-HERE #drive-mechanism
@@ -29,6 +32,14 @@ public class Robot extends OpModeRobot {
   // WRITE-HERE #new-mechanism
   //      Every future mechanism from the CAD (intake, arm, shooter...) gets ONE line here too.
   final ExampleMechanism exampleMechanism = new ExampleMechanism();
+
+  // #vision: the PhotonVision cameras. Camera names and mounts live in constants/VisionConstants.
+  //      Full guide: VISION.md. Once DriveMechanism exists, connect them in the constructor below
+  //      with: vision.setPoseListener(drive::addVisionMeasurement);   (#vision-to-drive)
+  final VisionMechanism vision = new VisionMechanism();
+
+  // #vision-sim: fake cameras for the simulator. Stays null on the real robot.
+  private final VisionSim visionSim = RobotBase.isSimulation() ? new VisionSim(vision) : null;
 
   // WRITE-HERE #controller
   //      The driver's gamepad. The port number lives in constants/DriverConstants.java.
@@ -53,6 +64,9 @@ public class Robot extends OpModeRobot {
     //      it, no command will ever run, and the robot will just sit there with no error.
     Scheduler.getDefault().run();
 
+    // #vision: read the newest camera frames every loop. Keep it right after the scheduler.
+    vision.update();
+
     // WRITE-HERE #telemetry
     //      Values you want to watch ALL the time (gyro angle, battery voltage) can be sent here.
     // DEBUG-CHECK #loop-overrun
@@ -66,4 +80,13 @@ public class Robot extends OpModeRobot {
   //        public void simulationPeriodic() { ... }
   //      It runs ONLY on the laptop simulator, never on the real robot. It's where you'd fake
   //      what the hardware would do (for example, turning the simulated gyro as the robot spins).
+  @Override
+  public void simulationPeriodic() {
+    // #vision-sim: drive the PRETEND robot with the gamepad so the fake cameras see different tags.
+    //      Gamepad Y is NEGATIVE when pushed forward, and X is POSITIVE when pushed right, so both
+    //      get a minus sign to become "forward +" and "left +".
+    //      Once DriveMechanism exists, replace this with: visionSim.update(drive.getSimPose());
+    visionSim.update(
+        -exampleController.getLeftY(), -exampleController.getLeftX(), -exampleController.getRightX());
+  }
 }
